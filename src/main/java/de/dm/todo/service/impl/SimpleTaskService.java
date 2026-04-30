@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import de.dm.todo.dto.TaskDto;
 import de.dm.todo.dto.TaskStatusDto;
+import de.dm.todo.exception.TaskNotFoundException;
 import de.dm.todo.model.Task;
 import de.dm.todo.model.Status;
 import de.dm.todo.repository.TaskRepository;
@@ -18,7 +19,7 @@ public class SimpleTaskService implements TaskService {
     private TaskRepository taskRepository;
 
     public TaskDto getTaskById(Long id) {
-        Task task = taskRepository.findById(id).orElseThrow(() -> new RuntimeException("Task not found"));
+        Task task = taskRepository.findById(id).orElseThrow(() -> new TaskNotFoundException(id));
 
         return toDto(task);
     }
@@ -40,7 +41,7 @@ public class SimpleTaskService implements TaskService {
     }
 
     public TaskDto updateTask(Long id, TaskDto taskDto) {
-        Task task = taskRepository.findById(id).orElseThrow(() -> new RuntimeException("Task not found"));
+        Task task = taskRepository.findById(id).orElseThrow(() -> new TaskNotFoundException(id));
 
         task.setTitle(taskDto.getTitle());
         task.setDescription(taskDto.getDescription());
@@ -52,7 +53,7 @@ public class SimpleTaskService implements TaskService {
 
     public void deleteTask(Long id) {
         if (!taskRepository.existsById(id)) {
-            throw new RuntimeException("Task not found");
+            throw new TaskNotFoundException(id);
         }
 
         taskRepository.deleteById(id);
